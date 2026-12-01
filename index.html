@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Room with a View</title>
+  <style>
+            #room { position: relative; overflow: hidden; background: linear-gradient(to bottom, #e8dfd1 0%, #f0e8da 78%, #b7a48c 78.1%, #d3c2aa 100%); }
+        #room .room-scene:before, #room .room-scene:after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+    #room .room-scene:before { background: #c1b19c; clip-path: polygon(0 0, 13% 11%, 13% 78%, 0 100%); }
+    #room .room-scene:after { background: #d0c1ac; clip-path: polygon(100% 0, 87% 11%, 87% 78%, 100% 100%); }
+    #room > * { position: relative; z-index: 1; }
+    .context { margin: 16px auto 0; max-width: 510px; color: #594d40; font-size: 14px; }
+    .context summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+    .context p { line-height: 1.5; margin: 10px auto 0; }
+    @media (max-width: 700px) { #room .room-scene:before, #room .room-scene:after { display: none; } #room { background: #eee5d8; } }
+    .door:not(:disabled):hover, .door:not(:disabled):focus-visible { transform: translateY(-7px); box-shadow: inset 0 0 0 5px #766855, 0 20px 30px #584c3c55; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #29241f; background: #e9e2d5; font-family: Georgia, serif; }
+    button { font: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+    .eyebrow { font: 11px Arial, sans-serif; letter-spacing: .19em; text-transform: uppercase; }
+    .room { min-height: 100vh; padding: 30px 5% 36px; text-align: center; background: linear-gradient(150deg, #e0d7c8 0%, #f6f0e6 50%, #ded4c4 100%); }
+    h1 { font-size: clamp(38px, 5vw, 68px); font-weight: normal; line-height: 1.05; margin: 45px 0 10px; }
+    .doors { max-width: 1000px; margin: 45px auto 0; display: flex; justify-content: center; align-items: end; gap: clamp(18px, 5vw, 76px); }
+    .door-wrap { width: 27%; max-width: 230px; }
+    .door { width: 100%; height: clamp(210px, 32vw, 335px); border: 9px solid #b9a994; border-bottom: 0; background: #504638; box-shadow: inset 0 0 0 5px #766855, 0 14px 20px #584c3c33; position: relative; transition: transform .3s, box-shadow .3s; }
+    .door.active:hover, .door.active:focus-visible { transform: translateY(-7px); box-shadow: inset 0 0 0 5px #766855, 0 20px 30px #584c3c55; }
+    .door.active { background: linear-gradient(90deg, #3e3831 0 10%, #776b59 10% 16%, #302e2a 16% 30%, #776b59 30% 36%, #302e2a 36% 64%, #776b59 64% 70%, #302e2a 70% 84%, #776b59 84% 90%, #3e3831 90%); }
+    .door.active:before { content: ''; position: absolute; left: -13%; top: -15%; width: 126%; height: 18%; background: #ae9f8b; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .door.versailles { background: repeating-linear-gradient(90deg, #393d38 0 12px, #a18b57 13px 16px); border-radius: 48% 48% 0 0; }
+    .door.library { background: linear-gradient(90deg, #9a8e7e 0 13%, #4e4943 13% 46%, #8e8477 46% 54%, #4e4943 54% 87%, #9a8e7e 87%); border-radius: 46% 46% 0 0; }
+    .door:disabled { cursor: default; opacity: .7; }
+    .door-label { display: block; margin: 18px 0 4px; font-size: 21px; }
+    .door-note { font: 11px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #786b5c; }
+    .floor { max-width: 1100px; border-top: 1px solid #b7a894; margin: 0 auto; }
+    .hint { margin-top: 35px; color: #746658; font-size: 14px; }
+    .building { min-height: 100vh; background: #f4efe7; }
+    .building-header { padding: 26px 5%; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #cfc4b4; }
+    .back { border: 0; background: none; color: #594d42; padding: 8px 0; font: 12px Arial, sans-serif; letter-spacing: .08em; }
+    .building-body { max-width: 1280px; margin: auto; padding: 5vh 5% 55px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 6%; align-items: center; }
+    figure { margin: 0; }
+    .photo-frame { overflow: hidden; }
+    .photo { transition: transform .35s ease; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; display: block; }
+    figcaption { margin-top: 9px; font: 11px/1.5 Arial, sans-serif; color: #776b5e; }
+    figcaption a { color: inherit; }
+    .building h2 { font-size: clamp(40px, 5vw, 72px); font-weight: normal; line-height: 1; margin: 18px 0; }
+    .description { max-width: 360px; line-height: 1.65; color: #5d5145; }
+    .rule { width: 45px; height: 1px; background: #a57956; margin: 30px 0; }
+    .detail-button { border: 1px solid #8c7661; background: transparent; padding: 13px 18px; margin-top: 12px; color: #493d32; transition: background .2s, color .2s; }
+    .detail-button:hover, .detail-button:focus-visible { background: #493d32; color: white; }
+    .detail h3 { font-size: 30px; font-weight: normal; margin: 18px 0 8px; }
+    @media (max-width: 700px) {
+      .room { padding: 24px 7% 40px; }
+      h1 { margin-top: 45px; }
+      .doors { margin-top: 35px; gap: 16px; align-items: start; flex-wrap: wrap; }
+      .door-wrap { width: 43%; }
+      .door { height: 210px; }
+      .door-label { font-size: 18px; }
+      .building-body { display: block; padding-top: 25px; }
+      .copy { padding-top: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      #room h1 { margin: 28px 0 8px; font-size: clamp(36px, 4.5vw, 60px); }
+    #room .doors { margin-top: 25px; }
+    #room .door { height: clamp(210px, 28vw, 300px); }
+    @media (max-width: 700px) { #room .door { height: 210px; } }
+
+    #room { background: #eee5d8; }
+    #room .doors { position: relative; z-index: 1; align-items: flex-start; }
+    #room .doors:before { content: ''; position: absolute; z-index: -1; pointer-events: none; top: clamp(210px, 28vw, 300px); left: 50%; width: 100vw; height: 100vh; transform: translateX(-50%); background: linear-gradient(#b7a48c, #d3c2aa); border-top: 1px solid #a89985; }
+    #room .floor { display: none; }
+    #room .door:not(:disabled):hover, #room .door:not(:disabled):focus-visible { transform: none; filter: brightness(1.2); }
+    .building-context { max-width: 360px; margin-top: 20px; color: #5d5145; line-height: 1.5; font-size: 15px; }
+    .building-context summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+    .building-context p { margin-bottom: 0; }
+    .building-context a { color: inherit; white-space: nowrap; }
+    @media (max-width: 700px) {
+      #room .doors { flex-wrap: nowrap; gap: 10px; }
+      #room .door-wrap { width: 31%; }
+      #room .door { height: 170px; }
+      #room .doors:before { top: 170px; }
+      #room .door-label { font-size: 15px; }
+      #room .door-note { display: none; }
+    }
+
+    #room { background: #e8ded0; }
+    #room .room-scene:before { background: #ad9b8e; }
+    #room .room-scene:after { background: #b7a594; }
+    #room .doors:before { background: linear-gradient(#b7a08c, #d3bca6); border-color: #a48b78; }
+    .door.active { border-color: #a78770; background: linear-gradient(90deg, #5d4a40 0 10%, #ad8973 10% 16%, #43332e 16% 30%, #ad8973 30% 36%, #43332e 36% 64%, #ad8973 64% 70%, #43332e 70% 84%, #ad8973 84% 90%, #5d4a40 90%); }
+    .door.active:before { background: #a78770; }
+    .door.versailles { border-color: #a58c5e; background: repeating-linear-gradient(90deg, #344638 0 12px, #b59b62 13px 16px); }
+    .door.library { border-color: #8d9d9c; background: linear-gradient(90deg, #7e9493 0 13%, #354d51 13% 46%, #8d9d9c 46% 54%, #354d51 54% 87%, #7e9493 87%); }
+    #pantheon { background: #f3e8dc; }
+    .versailles-page { background: #f0eddf; }
+    .library-page { background: #e7eeec; }
+    #pantheon .eyebrow, #pantheon h2, #pantheon h3 { color: #804c3a; }
+    .versailles-page .eyebrow, .versailles-page h2, .versailles-page h3 { color: #555f3d; }
+    .library-page .eyebrow, .library-page h2, .library-page h3 { color: #355c60; }
+    #pantheon .detail-button { color: #713f30; border-color: #956b58; }
+    .versailles-page .detail-button { color: #46542f; border-color: #79835d; }
+    .library-page .detail-button { color: #315458; border-color: #648381; }
+    #pantheon .detail-button:hover, #pantheon .detail-button:focus-visible { background: #713f30; color: white; }
+    .versailles-page .detail-button:hover, .versailles-page .detail-button:focus-visible { background: #46542f; color: white; }
+    .library-page .detail-button:hover, .library-page .detail-button:focus-visible { background: #315458; color: white; }
+    .door:focus-visible, .detail-button:focus-visible, summary:focus-visible, .back:focus-visible { outline: 3px solid #245b68; outline-offset: 4px; }
+
+    #room .room-scene:before { clip-path: polygon(0 0, 19% 10%, 19% 78%, 0 100%); }
+    #room .room-scene:after { clip-path: polygon(100% 0, 81% 10%, 81% 78%, 100% 100%); }
+    #room .doors { max-width: 820px; }
+    #room .doors:after { content: ''; position: absolute; z-index: -1; pointer-events: none; top: clamp(210px, 28vw, 300px); left: 50%; width: 100vw; height: 70vh; transform: translateX(-50%); background: #cbb6a2; clip-path: polygon(19% 0, 81% 0, 100% 100%, 0 100%); opacity: .58; }
+    #room .door { box-shadow: inset 8px 0 12px #0008, inset -8px 0 12px #0008, inset 0 10px 12px #0008; }
+    .gallery-body { max-width: 1050px; margin: auto; padding: 50px 5% 80px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 38px 24px; margin-top: 35px; }
+    .gallery-grid img { width: 100%; height: 300px; object-fit: cover; display: block; background: #ddd3c5; }
+    @media (max-width: 700px) { #room .doors:after { top: 170px; } .gallery-grid { grid-template-columns: 1fr; } .gallery-grid img { height: 250px; } }
+
+    #room .room-scene:before { clip-path: polygon(0 0, 19% 10%, 19% 100%, 0 100%); }
+    #room .room-scene:after { clip-path: polygon(100% 0, 81% 10%, 81% 100%, 100% 100%); }
+    #room .doors:before { border: 0; clip-path: polygon(19% 0, 81% 0, 100% 30%, 100% 100%, 0 100%, 0 30%); }
+    #room .doors:after { display: none; }
+    @media (max-width: 700px) { #room .doors:before { clip-path: none; } }
+
+    #room .context { width: 68%; max-width: 650px; font-size: 15px; line-height: 1.5; }
+    #room .context h2 { font-size: 18px; font-weight: normal; margin: 15px 0 5px; }
+    #room .context p { margin: 0; }
+    @media (max-width: 700px) { #room .context { width: 100%; } }
+    #room .doors { margin-top: 40px; }
+
+    #room .room-scene:before, #room .room-scene:after {
+      background-image: linear-gradient(115deg, #704c8a99 5%, #d97568bb 30%, #f1be70cc 52%, #6d9b9bbb 75%, #704c8a99 100%);
+      background-size: 250% 100%;
+      animation: room-light 7s ease-in-out infinite alternate;
+    }
+    #room .doors:before {
+      background-image: linear-gradient(115deg, #70557d99, #d67f6bb0, #e8bd75b0, #719d9bb0, #70557d99), linear-gradient(#b7a08c, #d3bca6);
+      background-size: 250% 100%, 100% 100%;
+      animation: room-light 7s ease-in-out infinite alternate;
+    }
+    @keyframes room-light {
+      from { background-position: 0% 0, 0 0; }
+      to { background-position: 100% 0, 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #room .room-scene:before, #room .room-scene:after, #room .doors:before { animation: none; }
+    }
+    #room .door-wrap, #room h1, #room .context, #room .hint { transition: opacity .45s ease; }
+    #room.entering h1, #room.entering .context, #room.entering .hint,
+    #room.entering .door-wrap:not(.chosen) { opacity: 0; }
+    #room.entering .doors { z-index: 5; }
+    #room.entering .chosen { position: relative; z-index: 10; }
+    #room.entering .chosen .door-label, #room.entering .chosen .door-note { opacity: 0; }
+    #room.entering .chosen .door { position: relative; z-index: 10; transform: scale(20); transition: transform .9s ease-in; }
+    #room.entering .chosen .door:hover, #room.entering .chosen .door:focus-visible { transform: scale(20); }
+    #room .door:after { content: ''; position: absolute; inset: 0; background: #201d1a; opacity: 0; transition: opacity .3s ease .5s; }
+    #room.entering .chosen .door:after { opacity: 1; }
+    body.passing { background: #201d1a; }
+    .building.arriving { animation: arrive .35s ease-out; }
+    @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .building.arriving { animation: none; } }
+
+    #room { padding: 0; background: #b7a08c; }
+    #room h1 { margin: 0; padding: 32px 5% 24px; }
+    #room .room-scene { position: relative; overflow: hidden; min-height: 650px; padding: 82px 5% 36px; background: #c8d1c8; }
+    #room .room-scene:before, #room .room-scene:after { z-index: 0; }
+    #room .room-scene > * { position: relative; z-index: 1; }
+    #room .room-scene .back-wall {
+      position: absolute; z-index: 0; top: 10%; bottom: 0; left: 19%; right: 19%;
+      background-image: linear-gradient(115deg, #70557d77, #d67f6b88, #e8bd7588, #719d9b88, #70557d77), linear-gradient(#e0cfc1, #e6d6c6);
+      background-size: 250% 100%, 100% 100%; animation: room-light 7s ease-in-out infinite alternate;
+    }
+    html { overflow-x: hidden; }
+    #room .context { color: #302621; }
+    @media (min-width: 701px) {
+      #room .door { height: clamp(210px, 29vw, 310px); }
+      #room .doors:before { top: clamp(210px, 29vw, 310px); }
+    }
+    @media (max-width: 700px) {
+      #room h1 { padding: 25px 7% 22px; background: #c8d1c8; }
+      #room .room-scene { padding: 60px 7% 40px; min-height: 600px; }
+      #room .room-scene .back-wall { left: 0; right: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { #room .room-scene .back-wall { animation: none; } }
+
+    @media (min-width: 701px) {
+      #room h1 { position: absolute; top: 0; left: 0; width: 100%; z-index: 2; }
+      #room .room-scene { padding-top: 115px; min-height: 100vh; }
+      #room .room-scene .back-wall { top: 100px; }
+      #room .room-scene:before { clip-path: polygon(0 0, 19% 100px, 19% 100%, 0 100%); }
+      #room .room-scene:after { clip-path: polygon(100% 0, 81% 100px, 81% 100%, 100% 100%); }
+    }
+    #room .doors:before {
+      background-color: #93a47b;
+      background-image: linear-gradient(110deg, #f6e5b566 5%, #f5e9c2aa 38%, #f6e5b566 70%), url("Doorways - grass texture.png");
+      background-size: 230% 100%, cover;
+      animation: carpet-light 6s ease-in-out infinite alternate;
+    }
+    @keyframes carpet-light {
+      from { background-position: 0% 0, center; }
+      to { background-position: 100% 0, center; }
+    }
+    @media (prefers-reduced-motion: reduce) { #room .doors:before { animation: none; } }
+
+</style>
+</head>
+<body>
+  <main>
+    <section class="room" id="room">
+      
+      <h1>What does an entrance say?</h1>
+      <div class="room-scene">
+      <div class="back-wall" aria-hidden="true"></div>
+      
+      <div class="context"><h2>Why doorways?</h2><p>I’ve always been interested in architecture, and I think the doorway is one of the most important parts of a building’s design. It is often the part that the most people see, and it gives a building its first impression: a place where an architect can make a statement. Looking at doorways can tell us a lot about the buildings behind them.</p></div>
+      <div class="doors">
+        <div class="door-wrap">
+          <button class="door active" id="open-pantheon" aria-label="Explore the Pantheon"></button>
+          <span class="door-label">The Pantheon</span>
+        </div>
+        <div class="door-wrap">
+          <button class="door versailles" aria-label="Explore Versailles"></button>
+          <span class="door-label">Versailles</span>
+        </div>
+        <div class="door-wrap">
+          <button class="door library" aria-label="Explore the New York Public Library"></button>
+          <span class="door-label">The Library</span>
+        </div>
+      </div>
+      <div class="floor"></div>
+      </div>
+    </section>
+    <section class="building hidden" id="pantheon">
+      <header class="building-header"><button class="back" id="back-room">← Return to the room</button></header>
+      <div class="building-body">
+        <figure>
+          <div class="photo-frame"><img class="photo" id="pantheon-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Fa%C3%A7ade%20of%20the%20Pantheon%2C%20Rome%2C%20Italy.jpg" alt="The Pantheon's entrance and granite columns"></div>
+          <figcaption>Façade of the Pantheon · <a href="https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_of_the_Pantheon,_Rome,_Italy.jpg" target="_blank" rel="noopener">Julian Lupyan / Wikimedia Commons</a></figcaption>
+        </figure>
+        <div class="copy">
+          <div id="overview">
+            <span class="eyebrow">Rome · c. 125 CE</span><h2>The Pantheon</h2>
+            <p class="description">A deep porch stands between the square and the Pantheon’s bronze doors.</p>
+            <details class="building-context"><summary>About this entrance</summary><p>The present Pantheon was built in ancient Rome and completed around 125–128 CE, under Emperor Hadrian. Its original purpose is still debated. <a href="https://smarthistory.org/the-pantheon/" target="_blank" rel="noopener">Read more</a></p></details><div class="rule"></div><span class="eyebrow">Explore a detail</span><br>
+            <button class="detail-button" id="open-columns">The columns ↗</button> <button class="detail-button" id="pantheon-gallery-open">Photo gallery ↗</button>
+          </div>
+          <div id="columns" class="detail hidden">
+            <span class="eyebrow">A closer look</span><h3>The columns</h3>
+            <p class="description">The granite columns frame the shaded entrance. Their scale makes the approach feel imposing.</p>
+            <button class="detail-button" id="close-columns">← Back to the entrance</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  <section class="building gallery hidden " id="pantheon-gallery"><header class="building-header"><button class="back" id="pantheon-gallery-back">← Back to the entrance</button></header><div class="gallery-body"><span class="eyebrow">Entrance photographs</span><h2>The Pantheon</h2><div class="gallery-grid"><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Fa%C3%A7ade%20of%20the%20Pantheon%2C%20Rome%2C%20Italy.jpg" alt="The facade from the square"><figcaption>The facade from the square · <a href="https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_of_the_Pantheon%2C_Rome%2C_Italy.jpg" target="_blank" rel="noopener">Julian Lupyan / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pantheon%20main%20entrance.jpg" alt="The entrance"><figcaption>The entrance · <a href="https://commons.wikimedia.org/wiki/File:Pantheon_main_entrance.jpg" target="_blank" rel="noopener">Ypsilon from Finland / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pantheon%20portico.jpg" alt="The portico"><figcaption>The portico · <a href="https://commons.wikimedia.org/wiki/File:Pantheon_portico.jpg" target="_blank" rel="noopener">MatthiasKabel / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pantheon%20(Rome)%20entrance%20door.jpg" alt="The bronze doors"><figcaption>The bronze doors · <a href="https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_entrance_door.jpg" target="_blank" rel="noopener">Wknight94 / Wikimedia Commons</a></figcaption></figure></div></div></section>
+<section class="building gallery hidden versailles-page" id="versailles-gallery"><header class="building-header"><button class="back" id="versailles-gallery-back">← Back to the entrance</button></header><div class="gallery-body"><span class="eyebrow">Entrance photographs</span><h2>Versailles</h2><div class="gallery-grid"><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Palace%20of%20Versailles%20-%20Close-up%20of%20the%20Royal%20Gate%20and%20main%20facade%20with%20visitors.jpg" alt="The Royal Gate"><figcaption>The Royal Gate · <a href="https://commons.wikimedia.org/wiki/File:Palace_of_Versailles_-_Close-up_of_the_Royal_Gate_and_main_facade_with_visitors.jpg" target="_blank" rel="noopener">iMahesh / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Palace%20of%20Versailles%20-%20Gabriel%20Wing%20facade%20and%20Royal%20Gate%20entrance.jpg" alt="The entrance and Gabriel Wing"><figcaption>The entrance and Gabriel Wing · <a href="https://commons.wikimedia.org/wiki/File:Palace_of_Versailles_-_Gabriel_Wing_facade_and_Royal_Gate_entrance.jpg" target="_blank" rel="noopener">I.Mahesh / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grille%20dor%C3%A9e%20Versailles.jpg" alt="The gilded gate"><figcaption>The gilded gate · <a href="https://commons.wikimedia.org/wiki/File:Grille_dor%C3%A9e_Versailles.jpg" target="_blank" rel="noopener">Jebulon / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/CoA%20Louis%20XIV%20Golden%20Gate%20Versailles.jpg" alt="Royal ornament on the gate"><figcaption>Royal ornament on the gate · <a href="https://commons.wikimedia.org/wiki/File:CoA_Louis_XIV_Golden_Gate_Versailles.jpg" target="_blank" rel="noopener">Jebulon / Wikimedia Commons</a></figcaption></figure></div></div></section>
+<section class="building gallery hidden library-page" id="library-gallery"><header class="building-header"><button class="back" id="library-gallery-back">← Back to the entrance</button></header><div class="gallery-body"><span class="eyebrow">Entrance photographs</span><h2>The New York Public Library</h2><div class="gallery-grid"><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Facade%20of%20the%20New%20York%20Public%20Library%20Main%20Branch.jpg" alt="The entrance from Fifth Avenue"><figcaption>The entrance from Fifth Avenue · <a href="https://commons.wikimedia.org/wiki/File:Facade_of_the_New_York_Public_Library_Main_Branch.jpg" target="_blank" rel="noopener">bryansjs / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Facade%20of%20the%20New%20York%20Public%20Library%20Main%20Branch%202.jpg" alt="Another view of the facade"><figcaption>Another view of the facade · <a href="https://commons.wikimedia.org/wiki/File:Facade_of_the_New_York_Public_Library_Main_Branch_2.jpg" target="_blank" rel="noopener">bryansjs / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/New%20York%20Public%20Library%20Main%20Branch%20facade.jpg" alt="The facade"><figcaption>The facade · <a href="https://commons.wikimedia.org/wiki/File:New_York_Public_Library_Main_Branch_facade.jpg" target="_blank" rel="noopener">Sharon Mollerus / Wikimedia Commons</a></figcaption></figure><figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/New%20York%20Public%20Library%20060622.JPG" alt="The library entrance"><figcaption>The library entrance · <a href="https://commons.wikimedia.org/wiki/File:New_York_Public_Library_060622.JPG" target="_blank" rel="noopener">PFHLai / Wikimedia Commons</a></figcaption></figure></div></div></section>
+
+<section id="versailles" class="building versailles-page hidden">
+      <header class="building-header"><button class="back" id="versailles-back">← Return to the room</button></header>
+      <div class="building-body">
+        <figure>
+          <div class="photo-frame"><img class="photo" id="gate-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Palace%20of%20Versailles%20-%20Close-up%20of%20the%20Royal%20Gate%20and%20main%20facade%20with%20visitors.jpg" alt="The gilded Royal Gate and palace at Versailles"></div>
+          <figcaption>Royal Gate, Versailles · <a href="https://commons.wikimedia.org/wiki/File:Palace_of_Versailles_-_Close-up_of_the_Royal_Gate_and_main_facade_with_visitors.jpg" target="_blank" rel="noopener">iMahesh / Wikimedia Commons</a></figcaption>
+        </figure>
+        <div class="copy">
+          <div id="versailles-overview"><span class="eyebrow">France · 17th century</span><h2>Versailles</h2><p class="description">The gilded Royal Gate stands in front of the palace.</p><details class="building-context"><summary>About this entrance</summary><p>Versailles became the centre of the French royal court under Louis XIV. The Royal Gate seen today was recreated in the 2000s, recalling an earlier boundary to the court. <a href="https://en.chateauversailles.fr/discover/history/key-dates/grand-versailles-project" target="_blank" rel="noopener">Read more</a></p></details><div class="rule"></div><span class="eyebrow">Explore a detail</span><br><button class="detail-button" id="open-gate">The gate as a boundary ↗</button> <button class="detail-button" id="versailles-gallery-open">Photo gallery ↗</button></div>
+          <div id="gate-detail" class="detail hidden"><span class="eyebrow">A closer look</span><h3>The gate as a boundary</h3><p class="description">The gate separates the outer court from the court beyond. Its gold decoration marks the approach to a royal residence.</p><button class="detail-button" id="close-gate">← Back to the entrance</button></div>
+        </div>
+      </div>
+</section>
+
+<section id="library" class="building library-page hidden">
+      <header class="building-header"><button class="back" id="library-back">← Return to the room</button></header>
+      <div class="building-body">
+        <figure>
+          <div class="photo-frame"><img class="photo" id="library-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Facade%20of%20the%20New%20York%20Public%20Library%20Main%20Branch.jpg" alt="The entrance and steps of the New York Public Library"></div>
+          <figcaption>New York Public Library · <a href="https://commons.wikimedia.org/wiki/File:Facade_of_the_New_York_Public_Library_Main_Branch.jpg" target="_blank" rel="noopener">bryansjs / Wikimedia Commons</a></figcaption>
+        </figure>
+        <div class="copy">
+          <div id="library-overview"><span class="eyebrow">New York · 1911</span><h2>The Public Library</h2><p class="description">Three tall arches mark the library’s entrance on Fifth Avenue.</p><details class="building-context"><summary>About this entrance</summary><p>The library’s main building opened in 1911. Its architects chose marble for the exterior. <a href="https://libguides.nypl.org/sasbhistory/openingday" target="_blank" rel="noopener">Read more</a></p></details><div class="rule"></div><span class="eyebrow">Explore a detail</span><br><button class="detail-button" id="open-steps">The steps and terrace ↗</button> <button class="detail-button" id="library-gallery-open">Photo gallery ↗</button></div>
+          <div id="steps-detail" class="detail hidden"><span class="eyebrow">A closer look</span><h3>The approach</h3><p class="description">A wide flight of steps leads from Fifth Avenue to a terrace outside the doors. The raised entrance gives the public library a formal approach.</p><button class="detail-button" id="close-steps">← Back to the entrance</button></div>
+        </div>
+      </div>
+</section>
+</main>
+  <script>
+    const room = document.querySelector('#room');
+    const pantheon = document.querySelector('#pantheon');
+    const overview = document.querySelector('#overview');
+    const columns = document.querySelector('#columns');
+    const photo = document.querySelector('#pantheon-photo');
+    let entering = false;
+    function enterBuilding(door, building) {
+      if (entering) return;
+      entering = true;
+      function showBuilding() {
+        room.classList.add('hidden');
+        building.classList.remove('hidden');
+        building.classList.add('arriving');
+        room.classList.remove('entering');
+        door.parentElement.classList.remove('chosen');
+        window.scrollTo(0, 0);
+        entering = false;
+        setTimeout(function () { document.body.classList.remove('passing'); building.classList.remove('arriving'); }, 350);
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        showBuilding();
+      } else {
+        document.body.classList.add('passing');
+        door.parentElement.classList.add('chosen');
+        room.classList.add('entering');
+        setTimeout(showBuilding, 900);
+      }
+    }
+    document.querySelector('#open-pantheon').addEventListener('click', function () {
+      enterBuilding(this, pantheon);
+    });
+    document.querySelector('#back-room').addEventListener('click', function () {
+      pantheon.classList.add('hidden');
+      room.classList.remove('hidden');
+      overview.classList.remove('hidden');
+      columns.classList.add('hidden');
+      photo.style.transform = '';
+      photo.style.objectPosition = 'center';
+      window.scrollTo(0, 0);
+    });
+    document.querySelector('#open-columns').addEventListener('click', function () {
+      overview.classList.add('hidden');
+      columns.classList.remove('hidden');
+      photo.style.transformOrigin = '50% 80%';
+      photo.style.transform = 'scale(2)';
+    });
+    document.querySelector('#close-columns').addEventListener('click', function () {
+      columns.classList.add('hidden');
+      overview.classList.remove('hidden');
+      photo.style.transform = '';
+      photo.style.objectPosition = 'center';
+    });
+  
+    const versaillesDoor = document.querySelector('.door.versailles');
+
+    const versailles = document.querySelector('#versailles');
+    const gatePhoto = document.querySelector('#gate-photo');
+    const gateOverview = document.querySelector('#versailles-overview');
+    const gateDetail = document.querySelector('#gate-detail');
+    versaillesDoor.addEventListener('click', function () {
+      enterBuilding(this, versailles);
+    });
+    document.querySelector('#open-gate').addEventListener('click', function () {
+      gateOverview.classList.add('hidden');
+      gateDetail.classList.remove('hidden');
+      gatePhoto.style.transformOrigin = '50% 75%';
+      gatePhoto.style.transform = 'scale(1.45)';
+    });
+    document.querySelector('#close-gate').addEventListener('click', function () {
+      gateDetail.classList.add('hidden');
+      gateOverview.classList.remove('hidden');
+      gatePhoto.style.transform = '';
+    });
+    document.querySelector('#versailles-back').addEventListener('click', function () {
+      versailles.classList.add('hidden');
+      room.classList.remove('hidden');
+      gateDetail.classList.add('hidden');
+      gateOverview.classList.remove('hidden');
+      gatePhoto.style.transform = '';
+      window.scrollTo(0, 0);
+    });
+    const libraryDoor = document.querySelector('.door.library');
+
+    const library = document.querySelector('#library');
+    const libraryPhoto = document.querySelector('#library-photo');
+    const libraryOverview = document.querySelector('#library-overview');
+    const stepsDetail = document.querySelector('#steps-detail');
+    libraryDoor.addEventListener('click', function () {
+      enterBuilding(this, library);
+    });
+    document.querySelector('#open-steps').addEventListener('click', function () {
+      libraryOverview.classList.add('hidden');
+      stepsDetail.classList.remove('hidden');
+      libraryPhoto.style.transformOrigin = '50% 90%';
+      libraryPhoto.style.objectPosition = 'center bottom';
+      libraryPhoto.style.transform = 'scale(1.6)';
+    });
+    document.querySelector('#close-steps').addEventListener('click', function () {
+      stepsDetail.classList.add('hidden');
+      libraryOverview.classList.remove('hidden');
+      libraryPhoto.style.transform = '';
+      libraryPhoto.style.objectPosition = 'center';
+    });
+    document.querySelector('#library-back').addEventListener('click', function () {
+      library.classList.add('hidden');
+      room.classList.remove('hidden');
+      stepsDetail.classList.add('hidden');
+      libraryOverview.classList.remove('hidden');
+      libraryPhoto.style.transform = '';
+      libraryPhoto.style.objectPosition = 'center';
+      window.scrollTo(0, 0);
+    });
+document.querySelector('#pantheon-gallery-open').addEventListener('click', function () { pantheon.classList.add('hidden'); document.querySelector('#pantheon-gallery').classList.remove('hidden'); window.scrollTo(0, 0); });
+document.querySelector('#pantheon-gallery-back').addEventListener('click', function () { document.querySelector('#pantheon-gallery').classList.add('hidden'); pantheon.classList.remove('hidden'); window.scrollTo(0, 0); });
+document.querySelector('#versailles-gallery-open').addEventListener('click', function () { versailles.classList.add('hidden'); document.querySelector('#versailles-gallery').classList.remove('hidden'); window.scrollTo(0, 0); });
+document.querySelector('#versailles-gallery-back').addEventListener('click', function () { document.querySelector('#versailles-gallery').classList.add('hidden'); versailles.classList.remove('hidden'); window.scrollTo(0, 0); });
+document.querySelector('#library-gallery-open').addEventListener('click', function () { library.classList.add('hidden'); document.querySelector('#library-gallery').classList.remove('hidden'); window.scrollTo(0, 0); });
+document.querySelector('#library-gallery-back').addEventListener('click', function () { document.querySelector('#library-gallery').classList.add('hidden'); library.classList.remove('hidden'); window.scrollTo(0, 0); });
+</script>
+</body>
+</html>
